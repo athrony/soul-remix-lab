@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>灵魂改造厂</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Serif+SC:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="noise"></div>
+    <div class="shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">boring in, chaos out</p>
+          <h1>灵魂改造厂</h1>
+          <p class="lede">
+            把普通桥段、呆板提示词、平平无奇的图，瞬间爆改成更搞笑、更有梗、能直接拿去生成的版本。
+          </p>
+          <div class="hero-actions">
+            <button id="settingsButton" class="ghost small" type="button">AI 设置</button>
+            <div id="enginePill" class="engine-pill">本地创意引擎</div>
+          </div>
+        </div>
+        <div class="hero-marquee">
+          <span>老电影桥段</span>
+          <span>社畜化</span>
+          <span>低配史诗</span>
+          <span>直播带货</span>
+          <span>东北话旁白</span>
+          <span>古装内卷</span>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="control-room">
+          <div class="panel-top">
+            <div>
+              <p class="panel-kicker">模式切换</p>
+              <h2>输入原料</h2>
+            </div>
+            <div class="mode-switch" role="tablist" aria-label="生成模式">
+              <button class="mode active" data-mode="scene" type="button">桥段爆改</button>
+              <button class="mode" data-mode="image" type="button">图片爆改</button>
+            </div>
+          </div>
+
+          <section class="input-stack active" data-panel="scene">
+            <label class="field">
+              <span>原始桥段 / 提示词</span>
+              <textarea
+                id="sceneInput"
+                placeholder="例：黑白老电影里，男主站在雨中，凝视远去的火车，气氛非常悲伤。"
+              ></textarea>
+            </label>
+          </section>
+
+          <section class="input-stack" data-panel="image">
+            <label class="upload-zone" for="imageInput">
+              <input id="imageInput" type="file" accept="image/*" />
+              <span class="upload-title">拖进来，或者点我上传普通图</span>
+              <span class="upload-subtitle">系统会用文件名和你的补充描述，给它重新做人</span>
+            </label>
+
+            <div class="preview-card" id="previewCard">
+              <img id="previewImage" alt="上传预览" />
+              <p id="previewFallback">还没上传图片。先来一张平平无奇的图。</p>
+            </div>
+
+            <label class="field">
+              <span>补充描述（可选）</span>
+              <textarea
+                id="imageDescription"
+                placeholder="例：一个人坐在便利店门口喝汽水，表情很认真。"
+              ></textarea>
+            </label>
+          </section>
+
+          <section class="generator-panel">
+            <div class="picker-grid">
+              <div class="picker compact-picker">
+                <div class="picker-head">
+                  <div>
+                    <p class="picker-label">搞笑方向</p>
+                    <p class="picker-selected" id="humorSelected">社畜化</p>
+                  </div>
+                  <button id="toggleHumorLibrary" class="ghost tiny" type="button" aria-expanded="false">更多 / DIY</button>
+                </div>
+
+                <div class="picker-library" id="humorLibrary">
+                  <div class="chip-grid dense" id="humorRow"></div>
+
+                  <div class="custom-picker-box">
+                    <p class="picker-label">自己写一个方向</p>
+                    <div class="custom-picker-inputs">
+                      <input id="customHumorInput" type="text" placeholder="例如：土味科幻鸡汤、失控访谈秀" />
+                      <button id="addCustomHumorButton" class="ghost tiny" type="button">加入常用</button>
+                    </div>
+                    <div class="custom-picker-actions">
+                      <div class="chip-row" id="customHumorRow"></div>
+                      <button id="clearCustomHumorButton" class="ghost tiny subtle" type="button">清空 DIY</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="picker compact-picker">
+                <div class="picker-head">
+                  <div>
+                    <p class="picker-label">世界观扭曲</p>
+                    <p class="picker-selected" id="worldSelected">古装职场</p>
+                  </div>
+                  <button id="toggleWorldLibrary" class="ghost tiny" type="button" aria-expanded="false">更多 / DIY</button>
+                </div>
+
+                <div class="picker-library" id="worldLibrary">
+                  <div class="chip-grid dense" id="worldRow"></div>
+
+                  <div class="custom-picker-box">
+                    <p class="picker-label">自己写一个世界</p>
+                    <div class="custom-picker-inputs">
+                      <input id="customWorldInput" type="text" placeholder="例如：城中村魔法部、楼下超市平行宇宙" />
+                      <button id="addCustomWorldButton" class="ghost tiny" type="button">加入常用</button>
+                    </div>
+                    <div class="custom-picker-actions">
+                      <div class="chip-row" id="customWorldRow"></div>
+                      <button id="clearCustomWorldButton" class="ghost tiny subtle" type="button">清空 DIY</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="dial-row">
+              <label class="dial">
+                <span>离谱度</span>
+                <input id="chaosRange" type="range" min="1" max="5" value="3" />
+                <strong id="chaosLabel">刚好离谱</strong>
+              </label>
+              <label class="dial">
+                <span>输出张数</span>
+                <select id="variantCount">
+                  <option value="2">2 张</option>
+                  <option value="3" selected>3 张</option>
+                  <option value="4">4 张</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="formula-box">
+              <p class="formula-title">爆改公式</p>
+              <p id="formulaLine">
+                普通素材 + 角色错位 + 高浓度反差 + 一本正经拍法 + 无意义的生活细节
+              </p>
+            </div>
+
+            <div class="action-row">
+              <button id="demoButton" class="ghost" type="button">塞个示例</button>
+              <button id="generateButton" class="primary" type="button">一键爆改</button>
+            </div>
+
+            <div id="engineStatus" class="engine-banner">
+              当前使用本地创意引擎。打开 AI 设置后，可以接入你自己的 OpenAI 兼容模型接口。
+            </div>
+          </section>
+        </section>
+
+        <section class="output-room">
+          <div class="output-head">
+            <div>
+              <p class="panel-kicker">结果区</p>
+              <h2>搞笑成片提示词</h2>
+            </div>
+            <button id="copyAllButton" class="ghost small" type="button">复制全部</button>
+          </div>
+
+          <div class="result-intro">
+            <span class="signal-dot"></span>
+            <p>
+              输出会包含标题、适合图片模型的英文提示词、短文案钩子，方便你直接拿去继续生成。
+            </p>
+          </div>
+
+          <div class="result-grid" id="resultGrid">
+            <article class="empty-state">
+              <p class="empty-kicker">Creative engine idle</p>
+              <h3>先喂一点普通素材</h3>
+              <p>电影桥段、生活照片、烂大街文案，都可以。越普通，反差越好笑。</p>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="cardTemplate">
+      <article class="result-card">
+        <div class="card-top">
+          <p class="card-tag"></p>
+          <button class="copy-card" type="button">复制这张</button>
+        </div>
+        <h3 class="card-title"></h3>
+        <p class="card-hook"></p>
+        <div class="card-section">
+          <span>Image Prompt</span>
+          <p class="card-prompt"></p>
+        </div>
+        <div class="card-section">
+          <span>Extra Flavor</span>
+          <p class="card-flavor"></p>
+        </div>
+      </article>
+    </template>
+
+    <div id="settingsBackdrop" class="settings-backdrop"></div>
+    <aside id="settingsDrawer" class="settings-drawer" aria-hidden="true">
+      <div class="settings-header">
+        <div>
+          <p class="panel-kicker">AI Hub</p>
+          <h2>接入设置</h2>
+        </div>
+        <button id="closeSettingsButton" class="ghost small" type="button">关闭</button>
+      </div>
+
+      <label class="toggle-row" for="aiEnabled">
+        <div>
+          <strong>启用 AI 爆改</strong>
+          <p>启用后，生成按钮会优先调用你的接口；失败时自动回退本地创意引擎。</p>
+        </div>
+        <input id="aiEnabled" type="checkbox" />
+      </label>
+
+      <div class="settings-grid">
+        <label class="field field-compact">
+          <span>接口地址</span>
+          <input
+            id="aiEndpoint"
+            type="url"
+            placeholder="https://api.openai.com/v1/chat/completions"
+          />
+        </label>
+
+        <label class="field field-compact">
+          <span>模型名</span>
+          <input id="aiModel" type="text" placeholder="例如：gpt-4.1-mini" />
+        </label>
+
+        <label class="field field-compact field-wide">
+          <span>API Key</span>
+          <input id="aiApiKey" type="password" placeholder="sk-..." />
+        </label>
+
+        <label class="field field-compact field-wide">
+          <span>系统提示词</span>
+          <textarea
+            id="aiSystemPrompt"
+            rows="6"
+            placeholder="定义你的搞笑风格、镜头语言、输出格式偏好"
+          ></textarea>
+        </label>
+      </div>
+
+      <div class="settings-note">
+        这版是浏览器直连原型。API Key 会保存在当前浏览器的 `localStorage`，适合本地实验；如果你后面要正式上线，建议改成服务端代理。
+      </div>
+
+      <div class="settings-note subtle">
+        图片模式下，如果你上传了图片并启用了 AI，图片描述和图片数据会发送到你配置的模型接口。
+      </div>
+
+      <div class="drawer-actions">
+        <button id="testConnectionButton" class="ghost" type="button">测试连接</button>
+        <button id="saveSettingsButton" class="primary" type="button">保存设置</button>
+      </div>
+
+      <p id="settingsFeedback" class="settings-feedback">还没接入，当前仍是本地创意引擎。</p>
+    </aside>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
